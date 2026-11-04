@@ -6,67 +6,77 @@
 <title>使えるお金</title>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f4;--surface:#fff;--ink:#12313a;--sub:#5d7480;--line:#d3dde2;--ok:#0d7a5f;--ng:#c0392b;--btn:#12313a;--btn-ink:#fff;
+:root{--bg:#eef2f4;--surface:#fff;--ink:#12313a;--sub:#566d78;--line:#d3dde2;--ok:#0d7a5f;--ng:#c0392b;--warn:#b45309;--warnbg:#fff3dc;--btn:#12313a;--btn-ink:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c21;--surface:#17282f;--ink:#e6f0f3;--sub:#8fa8b3;--line:#2a3f48;--ok:#4cd1a5;--ng:#ff7b6b;--btn:#e6f0f3;--btn-ink:#0f1c21}}
-:root[data-theme="dark"]{--bg:#0f1c21;--surface:#17282f;--ink:#e6f0f3;--sub:#8fa8b3;--line:#2a3f48;--ok:#4cd1a5;--ng:#ff7b6b;--btn:#e6f0f3;--btn-ink:#0f1c21}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c21;--surface:#17282f;--ink:#e6f0f3;--sub:#9bb3be;--line:#2f464f;--ok:#4cd1a5;--ng:#ff7b6b;--warn:#fbbf24;--warnbg:#3a2f12;--btn:#e6f0f3;--btn-ink:#0f1c21}}
+:root[data-theme="dark"]{--bg:#0f1c21;--surface:#17282f;--ink:#e6f0f3;--sub:#9bb3be;--line:#2f464f;--ok:#4cd1a5;--ng:#ff7b6b;--warn:#fbbf24;--warnbg:#3a2f12;--btn:#e6f0f3;--btn-ink:#0f1c21}
 *{box-sizing:border-box}
 html{color-scheme:light dark}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:20px;line-height:1.5}
-main{max-width:480px;margin:0 auto;padding:20px 16px 120px}
+main{max-width:480px;margin:0 auto;padding:16px 14px 120px}
 h1{font-size:22px;font-weight:400;color:var(--sub);margin:0 0 4px}
-.result{font-size:56px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0 0 20px}
+.result{font-size:56px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0}
 .result.ng{color:var(--ng)}.result.ok{color:var(--ok)}
-.hero{background:#12313a;border-radius:14px;padding:16px;margin-bottom:20px}
-.hero h1{font-size:26px;color:#fff;margin:0 0 4px}
-.hero .result{font-size:60px;margin:0}
+.hero{background:#12313a;border-radius:18px;padding:18px 18px 16px;margin-bottom:16px}
+.hero h1{font-size:22px;font-weight:700;color:rgba(255,255,255,.85);margin:0 0 2px}
+.hero .result{font-size:62px;line-height:1.15;margin:0}
 .hero .result.ok{color:#fff}
 .hero .result.ng{color:#ffb4a8}
-.hero .tl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#fff;font-size:22px;margin:12px 0 0;border-top:1px solid rgba(255,255,255,.3);padding-top:10px}
-.hero .tl b{font-size:30px;font-variant-numeric:tabular-nums}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-label{display:block;font-size:20px;color:var(--sub);margin-bottom:6px}
-input,select{width:100%;font:inherit;font-size:26px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.hero .tl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:rgba(255,255,255,.85);font-size:20px;margin:12px 0 0;border-top:1px solid rgba(255,255,255,.25);padding-top:10px}
+.hero .tl b{font-size:28px;color:#fff;font-variant-numeric:tabular-nums}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:20px;font-weight:700;color:var(--sub);margin-bottom:8px}
+input,select{width:100%;font:inherit;font-size:26px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 .row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .row input:first-child{flex:1.4}.row input:last-child{flex:1}
 .dl{font-size:22px;white-space:nowrap}
 #date,#start{flex:1;min-width:0;width:auto}
-button.add{width:100%;font:inherit;font-size:24px;font-weight:700;background:var(--btn);color:var(--btn-ink);border:0;border-radius:10px;padding:15px;cursor:pointer}
+button.add{width:100%;font:inherit;font-size:24px;font-weight:700;background:var(--btn);color:var(--btn-ink);border:0;border-radius:12px;padding:15px;cursor:pointer}
 button.cancel{width:100%;font:inherit;font-size:22px;background:none;color:var(--sub);border:0;padding:10px;cursor:pointer;margin-top:4px}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:36px 1fr auto auto;align-items:center;column-gap:8px;padding:14px 0;font-size:26px;border-bottom:1px solid var(--line)}
-li:last-child{border-bottom:0}
-li .n{flex:1;word-break:break-all}
-li .a{grid-column:2/5;grid-row:2;font-weight:700;font-variant-numeric:tabular-nums}
-li .m{grid-column:2/5;grid-row:3;text-align:left;color:var(--sub);font-size:22px;line-height:1.4}
-li button{font:inherit;background:none;border:0;color:var(--sub);font-size:32px;line-height:1;padding:8px 10px;cursor:pointer}
-li input[type=checkbox]{width:36px;height:36px;padding:0;flex:none;accent-color:var(--ok)}
-li .sp{width:36px}
-li.done .n,li.done .a{text-decoration:line-through;opacity:.5}
-li.off{opacity:.55}
-li.flash{background:rgba(13,122,95,.2)}
+li.gh{display:flex;justify-content:space-between;align-items:baseline;font-size:19px;font-weight:700;color:var(--sub);padding:14px 2px 8px}
+li.gh:first-child{padding-top:2px}
+li.it{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"c n a" "c m x";column-gap:12px;row-gap:2px;align-items:center;padding:12px 10px 8px 14px;margin:0 0 10px;background:var(--bg);border:2px solid var(--line);border-left:8px solid var(--ink);border-radius:14px}
+li.it .n{grid-area:n;font-size:24px;font-weight:700;line-height:1.3;word-break:break-all}
+li.it .a{grid-area:a;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+li.it .m{grid-area:m;font-size:18px;line-height:1.5;color:var(--sub)}
+li.it .x{grid-area:x;display:flex;justify-content:flex-end;gap:0}
+li.it .x button{font:inherit;background:none;border:0;color:var(--sub);font-size:26px;line-height:1;width:44px;height:44px;padding:0;cursor:pointer;border-radius:10px}
+li.it input[type=checkbox]{grid-area:c;width:34px;height:34px;padding:0;margin:0;accent-color:var(--ok);align-self:start;margin-top:2px}
+li.it input[type=checkbox]:disabled{opacity:1}
+li.it .chip{display:inline-block;font-size:17px;font-weight:700;line-height:1.3;padding:1px 10px;margin-right:6px;border-radius:999px;border:2px solid var(--line);color:var(--ink);background:var(--surface)}
+li.it.today{border-color:var(--warn);background:var(--warnbg)}
+li.it.today .chip{background:var(--warn);border-color:var(--warn);color:#fff}
+li.it.done{border-style:dashed;border-left-style:solid;border-left-color:var(--ok);background:transparent}
+li.it.done .n,li.it.done .a{text-decoration:line-through;color:var(--sub);font-weight:400}
+li.it.done .chip{background:var(--ok);border-color:var(--ok);color:var(--btn-ink)}
+li.it.off{border-style:dashed;border-left-style:solid;border-left-color:var(--line);background:transparent;opacity:.6}
+li.it.flash{background:rgba(13,122,95,.2)}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #odate{flex:1;width:auto}
-textarea{width:100%;font:inherit;font-size:20px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:8px;resize:vertical}
+textarea{width:100%;font:inherit;font-size:20px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;resize:vertical}
 button.add.half{flex:1;width:auto;font-size:20px;padding:12px 6px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.fgrid button{font:inherit;font-size:24px;font-weight:700;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.fgrid button{font:inherit;font-size:24px;font-weight:700;padding:14px 6px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .fgrid button.on{background:var(--ok);border-color:var(--ok);color:var(--btn-ink)}
-.mgrid button{font:inherit;font-size:24px;font-weight:700;padding:12px 0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mgrid button{font:inherit;font-size:24px;font-weight:700;padding:12px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .mgrid button.on{background:var(--ok);border-color:var(--ok);color:var(--btn-ink)}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:58px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
-.sum{display:flex;flex-direction:column;gap:2px;background:#12313a;color:#fff;border-radius:12px;padding:14px 16px;margin:4px 0 10px;font-size:22px}
-.sum #total{font-size:40px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.sum{display:flex;flex-direction:column;gap:2px;background:#12313a;color:#fff;border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:20px}
+.sum #sumlbl{color:rgba(255,255,255,.85)}
+.sum #total{font-size:42px;line-height:1.2;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.sum #sumsub{font-size:18px;color:rgba(255,255,255,.8);border-top:1px solid rgba(255,255,255,.25);margin-top:6px;padding-top:8px;font-variant-numeric:tabular-nums}
 .empty{color:var(--sub);font-size:22px;margin:4px 0}
-.hint{font-size:20px;color:var(--sub);margin:8px 0 0}
+.hint{font-size:19px;color:var(--sub);margin:10px 0 0}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .dbox{background:var(--surface);color:var(--ink);border-radius:16px;padding:20px;max-width:420px;width:100%}
 .dbox p{font-size:26px;margin:0 0 18px;word-break:break-all}
 .drow{display:flex;gap:10px}
 .drow button{flex:1;font:inherit;font-size:24px;font-weight:700;border-radius:12px;padding:14px;cursor:pointer;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .drow #dyes{background:var(--ng);border-color:var(--ng);color:#fff}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
@@ -84,10 +94,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 
   <div class="box">
     <label>引かれる項目</label>
-    <div class="sum"><span id="sumlbl">今月これから引かれる合計</span><span id="total">¥0</span></div>
+    <div class="sum"><span id="sumlbl">今月これから引かれる合計</span><span id="total">¥0</span><span id="sumsub"></span></div>
     <ul id="list"></ul>
     <p class="empty" id="empty">まだ項目がありません。下の「項目を追加」から入れてください。</p>
-    <p class="hint">引かれたらチェック。次の給料日の前日までに引かれない項目は、最初からチェックが入り、計算に入りません。</p>
+    <p class="hint">引き落とし日を過ぎた項目は、自動でチェックが入り、「これから引かれる合計」から引かれます。今日が引き落とし日の項目は、引かれたら自分でチェックしてください。</p>
     
   </div>
 
@@ -155,6 +165,7 @@ function nb(D){while(!isBiz(D))D=addDays(D,1);return D}
 function occs(it){var t=today(),e=pEnd(),r=[],seen={};for(var D=addDays(t,-10);D<=e;D=addDays(D,1)){if(hit(it,D)){var A=it.date?nb(D):D;if(A>=t&&A<=e){var k=ds(A);if(!seen[k]){seen[k]=1;r.push(A)}}}}return r}
 function occR(it,s,e){var r=[],seen={};for(var D=addDays(s,-10);D<=e;D=addDays(D,1)){if(hit(it,D)){var A=it.date?nb(D):D;if(A>=s&&A<=e){var k=ds(A);if(!seen[k]){seen[k]=1;r.push(A)}}}}return r}
 function pastInfo(){var o={sum:0,n:0};if(!bal||!balDate)return o;var t=today(),p=balDate.split("-"),B=new Date(+p[0],+p[1]-1,+p[2]),s=addDays(B,1),lim=addDays(t,-366),e=addDays(t,-1);if(s<lim)s=lim;if(s>e)return o;items.forEach(function(it){occR(it,s,e).forEach(function(){o.sum+=it.amt;o.n++})});return o}
+function pStart(){var t=today(),np=nextPay();if(np){var d=+payday.split("-")[2],y=np.getFullYear(),m=np.getMonth()-1;if(m<0){m=11;y--}return new Date(y,m,Math.min(d,dim(y,m)))}return new Date(t.getFullYear(),t.getMonth(),1)}
 function occ(it){var r=occs(it);return r.length?r[0]:null}
 function after(it){var e=pEnd();if(it.freq==="once"){var p=(it.once||"").split("-"),S=new Date(+p[0],+p[1]-1,+p[2]),A=nb(S);return A>e?A:null}var lim=addDays(e,400);for(var D=addDays(e,-10);D<=lim;D=addDays(D,1)){if(mlist(it).indexOf(D.getMonth()+1)>=0&&(!it.date||D.getDate()===Math.min(it.date,dim(D.getFullYear(),D.getMonth())))){var A=it.date?nb(D):D;if(A>e)return A}}return addDays(e,1)}
 function lbl(D){return (D.getMonth()+1)+"月"+D.getDate()+"日"}
@@ -164,40 +175,58 @@ function rank(it){var o=occ(it);return !o?2:(it.doneKey===ds(o)?1:0)}
 function save(){try{localStorage.setItem("zandaka",JSON.stringify({bal:bal,balDate:balDate,payday:payday,items:items}))}catch(e){}}
 function load(){try{var d=JSON.parse(localStorage.getItem("zandaka")||"null");if(d){bal=d.bal||0;balDate=d.balDate||(d.bal?ds(today()):"");payday=d.payday||"";items=(d.items||[]).map(function(i){if(typeof i.date==="string")i.date=i.date?+i.date.split("-")[2]:0;if(!i.freq){i.freq="m1";i.start=1}if(/^m(2|3|6|12)$/.test(i.freq)){var nn=+i.freq.slice(1),ss=i.start||1,ms=[];for(var q=1;q<=12;q++){if(((q-ss)%nn+nn)%nn===0)ms.push(q)}i.freq="pick";i.months=ms;delete i.start}delete i.done;if(/^\d{4}-\d{2}-\d{2}$/.test(i.doneKey||"")&&!i.doneKeys)i.doneKeys=[i.doneKey];i.doneKey="";if(!i.doneKeys)i.doneKeys=[];return i})}}catch(e){}}
 function render(){
-  var t=0,ent=[];
+  var t=0,ds0=0,ent=[],tt=today(),ps=pStart(),pe=pEnd(),cnt=[0,0,0];
   items.forEach(function(it,idx){
-    var os=occs(it),dk=it.doneKeys||[];
-    if(os.length){os.forEach(function(A){var dn=dk.indexOf(ds(A))>=0;if(!dn)t+=it.amt;ent.push({it:it,idx:idx,A:A,rk:dn?1:0})})}
-    else ent.push({it:it,idx:idx,A:null,rk:2});
+    var dk=it.doneKeys||[],os=[];
+    occR(it,ps,pe).forEach(function(A){if(A<tt&&!it.date)return;os.push(A)});
+    if(os.length){os.forEach(function(A){
+      var past=A<tt,dn=past||dk.indexOf(ds(A))>=0;
+      if(dn)ds0+=it.amt;else t+=it.amt;
+      ent.push({it:it,idx:idx,A:A,rk:dn?1:0,auto:past});cnt[dn?1:0]++
+    })}
+    else{ent.push({it:it,idx:idx,A:null,rk:2});cnt[2]++}
   });
   var pi=pastInfo(),eff=bal-pi.sum,r=eff-t;
-  $("ttl").textContent=lbl(pEnd())+"まで使えるお金";$("sumlbl").textContent=payday?"給料日前日までに引かれる合計":"月末までに引かれる合計";
+  $("ttl").textContent=lbl(pEnd())+"まで使えるお金";$("sumlbl").textContent=payday?"給料日前日までに、これから引かれる合計":"月末までに、これから引かれる合計";
   $("result").textContent=yen(r);
   var bn="";if(balDate){var bp=balDate.split("-");bn="残高を入れた日: "+(+bp[1])+"月"+(+bp[2])+"日。";if(pi.sum>0)bn+="その後に引かれた分 "+yen(pi.sum)+"("+pi.n+"件)を、自動で引いています。実際の残高と違うときは、入れ直してください。"}
   $("balnote").textContent=bn;
   $("result").className="result "+(r<0?"ng":"ok");
   $("total").textContent=yen(t);
-  var td=eff;ent.forEach(function(en){if(en.rk===0&&ds(en.A)===ds(today()))td-=en.it.amt});
+  $("sumsub").textContent="引き落とし済み "+yen(ds0)+" ／ "+(payday?"今回":"今月")+"の合計 "+yen(t+ds0);
+  var td=eff;ent.forEach(function(en){if(en.rk===0&&ds(en.A)===ds(tt))td-=en.it.amt});
   $("tdy").textContent=yen(td);$("tdy").style.color=td<0?"#ffb4a8":"#fff";
   $("empty").style.display=items.length?"none":"block";
   var far=new Date(9999,0,1);
   ent.sort(function(x,y){if(x.rk!==y.rk)return x.rk-y.rk;var xa=x.rk===2?(after(x.it)||far):x.A,ya=y.rk===2?(after(y.it)||far):y.A;return (xa-ya)||((x.it.date||99)-(y.it.date||99))});
   var ul=$("list");ul.innerHTML="";
+  var GT=["これから引かれる","引き落とし済み","今回は引かれない"],last=-1;
   ent.forEach(function(en){
     var it=en.it,idx=en.idx,rk=en.rk,A=en.A;
-    var li=document.createElement("li");li.setAttribute("data-i",idx);li.className=rk===1?"done":(rk===2?"off":"");
+    if(rk!==last){last=rk;var g=document.createElement("li");g.className="gh";var g1=document.createElement("span");g1.textContent=GT[rk];var g2=document.createElement("span");g2.textContent=cnt[rk]+"件";g.appendChild(g1);g.appendChild(g2);ul.appendChild(g)}
+    var isToday=rk===0&&ds(A)===ds(tt);
+    var li=document.createElement("li");li.setAttribute("data-i",idx);li.className="it"+(rk===1?" done":(rk===2?" off":(isToday?" today":"")));
     var box=document.createElement("input");box.type="checkbox";
     if(rk===2){box.checked=true;box.disabled=true;box.setAttribute("aria-label",it.name+"は今回は引かれない")}
+    else if(en.auto){box.checked=true;box.disabled=true;box.setAttribute("aria-label",it.name+"は引き落とし日を過ぎたので、自動でチェック済み")}
     else{box.checked=rk===1;box.setAttribute("aria-label",it.name+"は引かれた");box.onchange=function(){var k=ds(A),dk=it.doneKeys||[],q=dk.indexOf(k);if(box.checked&&q<0)dk.push(k);if(!box.checked&&q>=0)dk.splice(q,1);it.doneKeys=dk;save();render()}}
     var n=document.createElement("span");n.className="n";n.textContent=it.name;
-    var d=document.createElement("small");
-    d.textContent=rk===2?(after(it)?"今回はなし・次は"+(it.date?lbl(after(it)):(after(it).getMonth()+1)+"月"):"1回のみ・終了"):(it.date?lbl(A):(A.getMonth()+1)+"月")+"・"+desc(it)+(it.date?sh(it,A):"")+(rk===1?"・引き落とし済み":"");
-    d.className="m";
+    var d=document.createElement("div");d.className="m";
+    if(rk===2){d.textContent=after(it)?"今回はなし・次は"+(it.date?lbl(after(it)):(after(it).getMonth()+1)+"月"):"1回のみ・終了"}
+    else{
+      var c=document.createElement("span");c.className="chip";
+      var df=Math.round((A-tt)/864e5);
+      c.textContent=rk===1?"済み":(df<=0?"今日":(df===1?"明日":"あと"+df+"日"));
+      d.appendChild(c);
+      d.appendChild(document.createTextNode((it.date?lbl(A):(A.getMonth()+1)+"月")+"・"+desc(it)+(it.date?sh(it,A):"")+(rk===1?"・引き落とし済み":"")));
+    }
     var a=document.createElement("span");a.className="a";a.textContent=yen(it.amt);
+    var x=document.createElement("div");x.className="x";
     var e=document.createElement("button");e.textContent="✎";e.setAttribute("aria-label",it.name+"を編集");e.onclick=function(){startEdit(idx)};
     var b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label",it.name+"を削除");
     b.onclick=function(){askDel(idx)};
-    li.appendChild(box);li.appendChild(n);li.appendChild(a);li.appendChild(e);li.appendChild(b);li.appendChild(d);ul.appendChild(li);
+    x.appendChild(e);x.appendChild(b);
+    li.appendChild(box);li.appendChild(n);li.appendChild(a);li.appendChild(d);li.appendChild(x);ul.appendChild(li);
   });
 }
 function askDel(idx){var it=items[idx];$("dyes").textContent="削除する";$("dmsg").textContent="「"+it.name+"」を削除しますか？";$("dlg").style.display="flex";$("dyes").onclick=function(){$("dlg").style.display="none";resetForm();items.splice(idx,1);save();render()};$("dno").onclick=function(){$("dlg").style.display="none"};$("dno").focus()}
