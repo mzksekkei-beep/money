@@ -47,7 +47,7 @@ li{display:grid;grid-template-columns:36px 1fr auto auto;align-items:center;colu
 li:last-child{border-bottom:0}
 li .n{flex:1;word-break:break-all}
 li .a{grid-column:2/5;grid-row:2;font-weight:700;font-variant-numeric:tabular-nums}
-li .m{grid-column:2/5;grid-row:3;text-align:left;color:var(--sub);font-size:22px;line-height:1.4}
+li .m{grid-column:2/5;grid-row:3;text-align:left;color:var(--sub);font-size:22px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 li button{font:inherit;background:none;border:0;color:var(--sub);font-size:32px;line-height:1;padding:8px 10px;cursor:pointer}
 li input[type=checkbox]{width:36px;height:36px;padding:0;flex:none;accent-color:var(--ok)}
 li .sp{width:36px}
@@ -55,6 +55,8 @@ li.done .n,li.done .a{text-decoration:line-through;opacity:.5}
 li.off{opacity:.6}
 li .act{grid-column:2/5;grid-row:4;justify-self:start;font-size:18px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:4px}
 li.flash{background:rgba(128,128,128,.28)}
+.il{margin:0;width:5em;flex:none;font-size:clamp(18px,5.4vw,22px);color:var(--sub);white-space:nowrap}
+#bal,#pay{flex:1;min-width:0;width:auto}
 .tabs{display:flex;gap:8px;margin-top:14px}
 .tabs button{flex:1;font:inherit;font-size:22px;font-weight:700;padding:14px 6px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .tabs button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
@@ -92,7 +94,7 @@ main{padding:14px 12px 48px}
 .sum{font-size:20px}
 .sum #total{font-size:36px}
 li{font-size:24px;column-gap:6px}
-li .m{font-size:20px}
+li .m{font-size:18px}
 li button{font-size:30px;padding:6px 8px}
 .mgrid button{font-size:22px}
 .fgrid button{font-size:22px}
@@ -101,6 +103,7 @@ label{font-size:18px}
 .dl{font-size:20px}
 input,select{font-size:24px}
 }
+html.s main{zoom:.8}
 </style>
 </head>
 <body>
@@ -110,11 +113,9 @@ input,select{font-size:24px}
   <p class="result ok" id="result">¥0</p><p class="tl"><span>今日の残高予想</span><b id="tdy">¥0</b></p></div>
 
   <div class="box">
-    <label for="bal">口座残高</label>
-    <input id="bal" type="text" inputmode="numeric" placeholder="例: 250,000" autocomplete="off">
-    <p class="hint" id="balnote" style="margin:8px 0 0"></p>
-    <label for="pay" style="margin-top:14px">次の給料日</label>
-    <input id="pay" type="date">
+    <div class="row"><label class="il" for="bal">口座残高</label><input id="bal" type="text" inputmode="numeric" placeholder="例: 250,000" autocomplete="off"></div>
+    <p class="hint" id="balnote" style="margin:0 0 10px"></p>
+    <div class="row" style="margin-bottom:0"><label class="il" for="pay">給料日</label><input id="pay" type="text" inputmode="numeric" placeholder="25" autocomplete="off"><span class="dl">日</span></div>
   </div>
 
   <div class="box">
@@ -126,7 +127,8 @@ input,select{font-size:24px}
     
   </div>
 
-  <div class="box">
+  <button type="button" class="add" id="openadd" style="margin-bottom:14px">＋ 項目を追加する</button>
+  <div class="box" id="addbox" style="display:none">
     <label>項目を追加</label>
     <div class="row">
       <input id="name" type="text" placeholder="項目名" autocomplete="off">
@@ -138,11 +140,16 @@ input,select{font-size:24px}
     <div class="row" id="oncerow" style="display:none"><span class="dl">引き落とし日</span><input id="odate" type="date" aria-label="引き落とし日"></div>
     <div id="fgrid" class="fgrid"></div><select id="freq" style="display:none" aria-label="頻度"></select>
     <div id="monthrow" style="display:none;margin-bottom:8px"><div class="dl" style="margin-bottom:6px">引かれる月をえらぶ (複数可)</div><div class="mgrid" id="mgrid"></div><p class="hint" id="mhint" style="display:none;color:var(--ng)">月を1つ以上えらんでください</p></div>
+    <div id="holrow"><div class="dl" style="margin-bottom:6px">土日祝のときは</div><div class="fgrid" id="hgrid"></div></div>
     <button class="add" id="add">項目を追加</button>
     <button class="cancel" id="cancel" style="display:none">編集をやめる</button>
   </div>
 </div>
   <div id="tab2" style="display:none">
+  <div class="box">
+    <label>文字の大きさ</label>
+    <div class="fgrid" id="fsgrid" style="margin-bottom:0"><button type="button" data-f="s">小</button><button type="button" data-f="l">大</button></div>
+  </div>
   <div class="box">
     <label>引き継ぎ (残高・給料日・項目)</label>
     <p class="hint" style="margin:0 0 8px">機種変更のときは、元のスマホで「書き出す」→「コピー」を押して、LINEなどで自分に送ります。新しいスマホでは、貼り付けて「置き換えて取り込む」を押します。</p>
@@ -152,12 +159,12 @@ input,select{font-size:24px}
     <p class="hint" id="iomsg"></p>
   </div>
 </div>
-<div class="tabs"><button type="button" id="t1" class="on">使えるお金</button><button type="button" id="t2">引き継ぎ</button></div>
+<div class="tabs"><button type="button" id="t1" class="on">使えるお金</button><button type="button" id="t2">設定</button></div>
 </main>
 <div id="dlg" class="dlg" style="display:none"><div class="dbox"><p id="dmsg"></p><div class="drow"><button id="dno">やめる</button><button id="dyes">削除する</button></div></div></div>
 <script>
 var F=[{k:"m1",t:"毎月",n:1},{k:"once",t:"1回のみ (日付をえらぶ)",once:1},{k:"even",t:"偶数月 (2・4・6…月)",n:2,s:2},{k:"odd",t:"奇数月 (1・3・5…月)",n:2,s:1},{k:"pick",t:"隔月など (月をえらぶ)",pick:1}];
-var items=[],bal=0,balDate="",editIdx=-1,payday="",selM=[];
+var items=[],bal=0,balDate="",editIdx=-1,payday="",selM=[],selH="next";
 var $=function(i){return document.getElementById(i)};
 function yen(n){return (n<0?"-":"")+"¥"+Math.abs(Math.round(n)).toLocaleString("ja-JP")}
 function num(s){var v=parseFloat(String(s).replace(/[,，¥円\s]/g,"").replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}));return isNaN(v)?0:v}
@@ -170,7 +177,8 @@ function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate(
 function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 function dim(y,m){return new Date(y,m+1,0).getDate()}
 function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
-function nextPay(){if(!payday)return null;var p=payday.split("-"),y=+p[0],m=+p[1]-1,day=+p[2],t=today();for(var i=0;i<600;i++){var c=new Date(y,m,Math.min(day,dim(y,m)));if(c>t)return c;m++;if(m>11){m=0;y++}}return null}
+function pday(v){v=String(v||"");if(v.indexOf("-")>=0)v=v.split("-")[2];var n=+v;return n>=1&&n<=31?String(n):""}
+function nextPay(){var day=+pday(payday);if(!day)return null;var t=today(),y=t.getFullYear(),m=t.getMonth();for(var i=0;i<14;i++){var c=new Date(y,m,Math.min(day,dim(y,m)));if(c>t)return c;m++;if(m>11){m=0;y++}}return null}
 function pEnd(){var np=nextPay(),t=today();return np?addDays(np,-1):new Date(t.getFullYear(),t.getMonth()+1,0)}
 function hit(it,D){if(it.freq==="once")return ds(D)===it.once;if(mlist(it).indexOf(D.getMonth()+1)<0)return false;if(!it.date)return D.getDate()===1||ds(D)===ds(today());return D.getDate()===Math.min(it.date,dim(D.getFullYear(),D.getMonth()))}
 var HC={};
@@ -191,17 +199,19 @@ function hols(y){
 }
 function isBiz(D){var w=D.getDay();return w!==0&&w!==6&&!hols(D.getFullYear())[(D.getMonth()+1)+"-"+D.getDate()]}
 function nb(D){while(!isBiz(D))D=addDays(D,1);return D}
-function occs(it){var t=today(),e=pEnd(),r=[],seen={};for(var D=addDays(t,-10);D<=e;D=addDays(D,1)){if(hit(it,D)){var A=it.date?nb(D):D;if(A>=t&&A<=e){var k=ds(A);if(!seen[k]){seen[k]=1;r.push(A)}}}}return r}
-function occR(it,s,e){var r=[],seen={};for(var D=addDays(s,-10);D<=e;D=addDays(D,1)){if(hit(it,D)){var A=it.date?nb(D):D;if(A>=s&&A<=e){var k=ds(A);if(!seen[k]){seen[k]=1;r.push(A)}}}}return r}
+function pb(D){while(!isBiz(D))D=addDays(D,-1);return D}
+function adj(it,D){return it.hol==="prev"?pb(D):nb(D)}
+function occs(it){var t=today(),e=pEnd(),r=[],seen={};for(var D=addDays(t,-10);D<=addDays(e,10);D=addDays(D,1)){if(hit(it,D)){var A=it.date?adj(it,D):D;if(A>=t&&A<=e){var k=ds(A);if(!seen[k]){seen[k]=1;r.push(A)}}}}return r}
+function occR(it,s,e){var r=[],seen={};for(var D=addDays(s,-10);D<=addDays(e,10);D=addDays(D,1)){if(hit(it,D)){var A=it.date?adj(it,D):D;if(A>=s&&A<=e){var k=ds(A);if(!seen[k]){seen[k]=1;r.push(A)}}}}return r}
 function pastInfo(){var o={sum:0,n:0};if(!bal||!balDate)return o;var t=today(),p=balDate.split("-"),B=new Date(+p[0],+p[1]-1,+p[2]),s=addDays(B,1),lim=addDays(t,-366),e=addDays(t,-1);if(s<lim)s=lim;if(s>e)return o;items.forEach(function(it){occR(it,s,e).forEach(function(){o.sum+=it.amt;o.n++})});return o}
 function occ(it){var r=occs(it);return r.length?r[0]:null}
-function after(it){var e=pEnd();if(it.freq==="once"){var p=(it.once||"").split("-"),S=new Date(+p[0],+p[1]-1,+p[2]),A=nb(S);return A>e?A:null}var lim=addDays(e,400);for(var D=addDays(e,-10);D<=lim;D=addDays(D,1)){if(mlist(it).indexOf(D.getMonth()+1)>=0&&(!it.date||D.getDate()===Math.min(it.date,dim(D.getFullYear(),D.getMonth())))){var A=it.date?nb(D):D;if(A>e)return A}}return addDays(e,1)}
+function after(it){var e=pEnd();if(it.freq==="once"){var p=(it.once||"").split("-"),S=new Date(+p[0],+p[1]-1,+p[2]),A=adj(it,S);return A>e?A:null}var lim=addDays(e,400);for(var D=addDays(e,-10);D<=lim;D=addDays(D,1)){if(mlist(it).indexOf(D.getMonth()+1)>=0&&(!it.date||D.getDate()===Math.min(it.date,dim(D.getFullYear(),D.getMonth())))){var A=it.date?adj(it,D):D;if(A>e)return A}}return addDays(e,1)}
 function lbl(D){return (D.getMonth()+1)+"月"+D.getDate()+"日"}
-function sh(it,o){return o.getDate()!==Math.min(it.date,dim(o.getFullYear(),o.getMonth()))?"・休日のため翌平日":""}
+function sh(it,o){return o.getDate()!==Math.min(it.date,dim(o.getFullYear(),o.getMonth()))?"・休日で"+(it.hol==="prev"?"前の平日":"翌平日"):""}
 function desc(it){return it.freq==="once"?"1回のみ":fdef(it.freq).n===1?"毎月":mlist(it).join("・")+"月"}
 function rank(it){var o=occ(it);return !o?2:(it.doneKey===ds(o)?1:0)}
 function save(){try{localStorage.setItem("zandaka",JSON.stringify({bal:bal,balDate:balDate,payday:payday,items:items}))}catch(e){}}
-function load(){try{var d=JSON.parse(localStorage.getItem("zandaka")||"null");if(d){bal=d.bal||0;balDate=d.balDate||(d.bal?ds(today()):"");payday=d.payday||"";items=(d.items||[]).map(function(i){if(typeof i.date==="string")i.date=i.date?+i.date.split("-")[2]:0;if(!i.freq){i.freq="m1";i.start=1}if(/^m(2|3|6|12)$/.test(i.freq)){var nn=+i.freq.slice(1),ss=i.start||1,ms=[];for(var q=1;q<=12;q++){if(((q-ss)%nn+nn)%nn===0)ms.push(q)}i.freq="pick";i.months=ms;delete i.start}delete i.done;if(/^\d{4}-\d{2}-\d{2}$/.test(i.doneKey||"")&&!i.doneKeys)i.doneKeys=[i.doneKey];i.doneKey="";if(!i.doneKeys)i.doneKeys=[];return i})}}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem("zandaka")||"null");if(d){bal=d.bal||0;balDate=d.balDate||(d.bal?ds(today()):"");payday=pday(d.payday);items=(d.items||[]).map(function(i){if(typeof i.date==="string")i.date=i.date?+i.date.split("-")[2]:0;if(!i.freq){i.freq="m1";i.start=1}if(/^m(2|3|6|12)$/.test(i.freq)){var nn=+i.freq.slice(1),ss=i.start||1,ms=[];for(var q=1;q<=12;q++){if(((q-ss)%nn+nn)%nn===0)ms.push(q)}i.freq="pick";i.months=ms;delete i.start}delete i.done;if(/^\d{4}-\d{2}-\d{2}$/.test(i.doneKey||"")&&!i.doneKeys)i.doneKeys=[i.doneKey];i.doneKey="";if(!i.doneKeys)i.doneKeys=[];return i})}}catch(e){}}
 function render(){
   var t=0,ent=[];
   items.forEach(function(it,idx){
@@ -230,7 +240,7 @@ function render(){
     else{box.checked=rk===1;box.setAttribute("aria-label",it.name+"は引かれた");box.onchange=function(){var k=ds(A),dk=it.doneKeys||[],q=dk.indexOf(k);if(box.checked&&q<0)dk.push(k);if(!box.checked&&q>=0)dk.splice(q,1);it.doneKeys=dk;save();render()}}
     var n=document.createElement("span");n.className="n";n.textContent=it.name;
     var d=document.createElement("small");
-    d.textContent=en.man?"手動で今回の計算に入れています・"+desc(it):rk===2?(after(it)?"今回はなし・次は"+(it.date?lbl(after(it)):(after(it).getMonth()+1)+"月"):"1回のみ・終了"):(it.date?lbl(A):(A.getMonth()+1)+"月")+"・"+desc(it)+(it.date?sh(it,A):"")+(rk===1?"・引き落とし済み":"");
+    d.textContent=en.man?"手動で計算に入れ中・"+desc(it):rk===2?(after(it)?"今回はなし・次は"+(it.date?lbl(after(it)):(after(it).getMonth()+1)+"月"):"1回のみ・終了"):(it.date?lbl(A):(A.getMonth()+1)+"月")+"・"+desc(it)+(it.date?sh(it,A):"")+(rk===1?"・済み":"");
     d.className="m";
     var a=document.createElement("span");a.className="a";a.textContent=yen(it.amt);
     var e=document.createElement("button");e.textContent="✎";e.setAttribute("aria-label",it.name+"を編集");e.onclick=function(){startEdit(idx)};
@@ -240,41 +250,48 @@ function render(){
   });
 }
 function askDel(idx){var it=items[idx];$("dyes").textContent="削除する";$("dmsg").textContent="「"+it.name+"」を削除しますか？";$("dlg").style.display="flex";$("dyes").onclick=function(){$("dlg").style.display="none";resetForm();items.splice(idx,1);save();render()};$("dno").onclick=function(){$("dlg").style.display="none"};$("dno").focus()}
-function exportText(){return "ZANDAKA2:"+JSON.stringify({bal:bal,balDate:balDate,payday:payday,items:items.map(function(i){return {name:i.name,amt:i.amt,date:i.date||0,freq:i.freq,months:i.months||[],once:i.once||"",doneKeys:(i.doneKeys||[]).slice(-12)}})})}
+function exportText(){return "ZANDAKA2:"+JSON.stringify({bal:bal,balDate:balDate,payday:payday,items:items.map(function(i){return {name:i.name,amt:i.amt,date:i.date||0,freq:i.freq,months:i.months||[],once:i.once||"",hol:i.hol==="prev"?"prev":"next",doneKeys:(i.doneKeys||[]).slice(-12)}})})}
 function ioMsg(t){$("iomsg").textContent=t}
-function parseIn(){var s=$("io").value.replace(/[\r\n]/g,""),k=s.indexOf("ZANDAKA2:"),v=2;if(k<0){k=s.indexOf("ZANDAKA1:");v=1}if(k<0)return null;try{var o=JSON.parse(s.slice(k+9)),a=v===2?o.items:o;if(!Array.isArray(a))return null;var keys=F.map(function(f){return f.k}),dre=/^\d{4}-\d{2}-\d{2}$/;var list=a.map(function(x){var f=keys.indexOf(x.freq)>=0?x.freq:"m1",ms=(x.months||[]).map(Number).filter(function(m){return m>=1&&m<=12}),once=dre.test(x.once||"")?x.once:"";if(f==="once"&&!once)f="m1";if(f==="pick"&&!ms.length)f="m1";return {name:String(x.name||"項目"),amt:Number(x.amt)||0,date:Math.min(31,Math.max(0,Math.round(Number(x.date)||0))),freq:f,months:ms,once:once,doneKeys:Array.isArray(x.doneKeys)?x.doneKeys.filter(function(z){return dre.test(z)}):[]}}).filter(function(x){return x.amt});return {items:list,bal:v===2?(Number(o.bal)||0):null,payday:v===2?(dre.test(o.payday||"")?o.payday:""):null,balDate:v===2&&dre.test(o.balDate||"")?o.balDate:"",v:v}}catch(e){return null}}
+function parseIn(){var s=$("io").value.replace(/[\r\n]/g,""),k=s.indexOf("ZANDAKA2:"),v=2;if(k<0){k=s.indexOf("ZANDAKA1:");v=1}if(k<0)return null;try{var o=JSON.parse(s.slice(k+9)),a=v===2?o.items:o;if(!Array.isArray(a))return null;var keys=F.map(function(f){return f.k}),dre=/^\d{4}-\d{2}-\d{2}$/;var list=a.map(function(x){var f=keys.indexOf(x.freq)>=0?x.freq:"m1",ms=(x.months||[]).map(Number).filter(function(m){return m>=1&&m<=12}),once=dre.test(x.once||"")?x.once:"";if(f==="once"&&!once)f="m1";if(f==="pick"&&!ms.length)f="m1";return {name:String(x.name||"項目"),amt:Number(x.amt)||0,date:Math.min(31,Math.max(0,Math.round(Number(x.date)||0))),freq:f,months:ms,once:once,hol:x.hol==="prev"?"prev":"next",doneKeys:Array.isArray(x.doneKeys)?x.doneKeys.filter(function(z){return dre.test(z)}):[]}}).filter(function(x){return x.amt});return {items:list,bal:v===2?(Number(o.bal)||0):null,payday:v===2?pday(o.payday):null,balDate:v===2&&dre.test(o.balDate||"")?o.balDate:"",v:v}}catch(e){return null}}
 function askOk(msg,label,fn){$("dmsg").textContent=msg;$("dyes").textContent=label;$("dlg").style.display="flex";$("dyes").onclick=function(){$("dlg").style.display="none";fn()};$("dno").onclick=function(){$("dlg").style.display="none"};$("dno").focus()}
 function doImport(rep){var p=parseIn();if(!p||(p.v===1&&!p.items.length)){ioMsg("取り込めるデータが見つかりません。書き出したデータを、そのまま貼り付けてください。");return}var a=p.items;var go=function(){resetForm();if(rep){items=a;if(p.v===2){bal=p.bal;payday=p.payday;balDate=p.balDate||ds(today());$("bal").value=bal?bal.toLocaleString("ja-JP"):"";$("pay").value=payday}}else{items=items.concat(a)}save();render();ioMsg(rep&&p.v===2?"引き継ぎが終わりました。("+a.length+"件)":a.length+"件を取り込みました。")};if(rep)askOk(p.v===2?"今の残高・給料日・項目をすべて消して、引き継ぎデータに置き換えますか？":"今の項目をすべて消して、"+a.length+"件に置き換えますか？","置き換える",go);else go()}
 function goItem(i){setTimeout(function(){var el=document.querySelector('li[data-i="'+i+'"]');if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800)}},50)}
+function setH(v){selH=v;[].forEach.call($("hgrid").children,function(b){b.className=b.getAttribute("data-h")===v?"on":""})}
 function setM(arr){selM=arr.slice();$("mhint").style.display="none";[].forEach.call($("mgrid").children,function(b){b.className=selM.indexOf(+b.getAttribute("data-m"))>=0?"on":""})}
 function toggleStart(){var f=fdef($("freq").value);[].forEach.call($("fgrid").children,function(b){b.className=b.getAttribute("data-k")===f.k?"on":""});$("monthrow").style.display=f.pick?"block":"none";$("oncerow").style.display=f.once?"flex":"none";$("date").parentNode.style.display=f.once?"none":"flex"}
-function resetForm(){editIdx=-1;$("name").value="";$("amt").value="";$("date").value="";$("freq").value="m1";setM([]);$("odate").value="";toggleStart();$("add").textContent="項目を追加";$("cancel").style.display="none"}
-function startEdit(idx){var it=items[idx];editIdx=idx;$("name").value=it.name;$("amt").value=it.amt;$("date").value=it.date||"";$("freq").value=it.freq;setM(it.months||[]);$("odate").value=it.once||"";toggleStart();$("add").textContent="変更を保存";$("cancel").style.display="block";$("name").scrollIntoView({block:"center"});$("name").focus()}
+function resetForm(){openAdd(false);editIdx=-1;$("name").value="";$("amt").value="";$("date").value="";$("freq").value="m1";setM([]);setH("next");$("odate").value="";toggleStart();$("add").textContent="項目を追加";$("cancel").style.display="none"}
+function openAdd(v){$("addbox").style.display=v?"block":"none";$("openadd").style.display=v?"none":"block"}
+function startEdit(idx){var it=items[idx];openAdd(true);editIdx=idx;$("name").value=it.name;$("amt").value=it.amt;$("date").value=it.date||"";$("freq").value=it.freq;setM(it.months||[]);setH(it.hol||"next");$("odate").value=it.once||"";toggleStart();$("add").textContent="変更を保存";$("cancel").style.display="block";$("name").scrollIntoView({block:"center"});$("name").focus()}
 function addItem(){
   var a=num($("amt").value);
   if(!a){$("amt").focus();return}
   if(fdef($("freq").value).pick&&!selM.length){$("mhint").style.display="block";$("monthrow").scrollIntoView({block:"center"});return}
   if(fdef($("freq").value).once&&!$("odate").value){$("odate").focus();return}
-  var obj={name:$("name").value.trim()||"項目",amt:a,date:Math.min(31,Math.max(0,Math.round(num($("date").value))))||0,freq:$("freq").value,months:selM.slice(),once:$("odate").value};
-  if(obj.freq==="once"){obj.date=+obj.once.split("-")[2]}else{obj.once=""}var ed=editIdx;if(editIdx>=0){var o=items[editIdx];o.name=obj.name;o.amt=obj.amt;o.date=obj.date;o.freq=obj.freq;o.months=obj.months;o.once=obj.once}else{obj.doneKey="";items.push(obj);ed=items.length-1}
+  var obj={name:$("name").value.trim()||"項目",amt:a,date:Math.min(31,Math.max(0,Math.round(num($("date").value))))||0,freq:$("freq").value,months:selM.slice(),once:$("odate").value,hol:selH};
+  if(obj.freq==="once"){obj.date=+obj.once.split("-")[2]}else{obj.once=""}var ed=editIdx;if(editIdx>=0){var o=items[editIdx];o.name=obj.name;o.amt=obj.amt;o.date=obj.date;o.freq=obj.freq;o.months=obj.months;o.once=obj.once;o.hol=obj.hol}else{obj.doneKey="";items.push(obj);ed=items.length-1}
   resetForm();if(ed<0)$("name").focus();else setTimeout(function(){var el=document.querySelector('li[data-i="'+ed+'"]');if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800)}},50);
   save();render();
 }
 F.forEach(function(f){var o=document.createElement("option");o.value=f.k;o.textContent=f.t;$("freq").appendChild(o)});
 for(var m=1;m<=12;m++){(function(m){var b=document.createElement("button");b.type="button";b.setAttribute("data-m",m);b.textContent=m+"月";b.onclick=function(){var i=selM.indexOf(m),n=selM.slice();if(i>=0)n.splice(i,1);else n.push(m);setM(n)};$("mgrid").appendChild(b)})(m)}
+[["next","次の平日"],["prev","前の平日"]].forEach(function(h){var b=document.createElement("button");b.type="button";b.setAttribute("data-h",h[0]);b.textContent=h[1];b.onclick=function(){setH(h[0])};$("hgrid").appendChild(b)});
 F.forEach(function(f){var b=document.createElement("button");b.type="button";b.setAttribute("data-k",f.k);b.textContent=f.t.split(" ")[0];b.onclick=function(){$("freq").value=f.k;$("freq").onchange()};$("fgrid").appendChild(b)});
 $("freq").onchange=function(){toggleStart();var f=fdef(this.value),el=f.pick?$("monthrow"):null;if(el)setTimeout(function(){el.scrollIntoView({block:"center",behavior:"smooth"})},150)};
 $("bal").addEventListener("input",function(){var v=num(this.value);bal=v;balDate=ds(today());this.value=/[0-9０-９]/.test(this.value)?v.toLocaleString("ja-JP"):"";save();render()});
 $("add").onclick=addItem;
+$("openadd").onclick=function(){openAdd(true);$("addbox").scrollIntoView({block:"start",behavior:"smooth"});$("name").focus()};
 $("cancel").onclick=function(){var ed=editIdx;resetForm();if(ed>=0)goItem(ed)};
 $("exp").onclick=function(){$("io").value=exportText();$("io").focus();$("io").select();ioMsg("残高・給料日・項目を書き出しました。「コピー」を押してください。")};
 $("cpy").onclick=function(){var t=exportText();$("io").value=t;var ok=function(){ioMsg("コピーしました。")},ng=function(){$("io").focus();$("io").select();try{document.execCommand("copy")?ok():ioMsg("文字を長押ししてコピーしてください。")}catch(e){ioMsg("文字を長押ししてコピーしてください。")}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,ng)}else ng()};
 $("impadd").onclick=function(){doImport(false)};
+function setFS(v){v=v==="s"?"s":"l";document.documentElement.className=v==="s"?"s":"";[].forEach.call($("fsgrid").children,function(b){b.className=b.getAttribute("data-f")===v?"on":""});try{localStorage.setItem("zandaka_fs",v)}catch(e){}}
+[].forEach.call($("fsgrid").children,function(b){b.onclick=function(){setFS(b.getAttribute("data-f"))}});
+(function(){var f="l";try{f=localStorage.getItem("zandaka_fs")||"l"}catch(e){}setFS(f)})();
 function showTab(n){$("tab1").style.display=n===1?"block":"none";$("tab2").style.display=n===2?"block":"none";$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":"";window.scrollTo(0,0)}
 $("t1").onclick=function(){showTab(1)};
 $("t2").onclick=function(){showTab(2)};
 $("imprep").onclick=function(){doImport(true)};
-$("pay").addEventListener("change",function(){payday=this.value;save();render()});
+$("pay").addEventListener("input",function(){payday=pday(Math.round(num(this.value)));save();render()});
 $("amt").addEventListener("keydown",function(e){if(e.key==="Enter")addItem()});
 load();
 if(bal)$("bal").value=bal.toLocaleString("ja-JP");
