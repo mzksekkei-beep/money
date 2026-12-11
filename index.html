@@ -52,7 +52,8 @@ li button{font:inherit;background:none;border:0;color:var(--sub);font-size:32px;
 li input[type=checkbox]{width:36px;height:36px;padding:0;flex:none;accent-color:var(--ok)}
 li .sp{width:36px}
 li.done .n,li.done .a{text-decoration:line-through;opacity:.5}
-li.off{opacity:.55}
+li.off{opacity:.6}
+li .act{grid-column:2/5;grid-row:4;justify-self:start;font-size:18px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:4px}
 li.flash{background:rgba(128,128,128,.28)}
 .tabs{display:flex;gap:8px;margin-top:14px}
 .tabs button{flex:1;font:inherit;font-size:22px;font-weight:700;padding:14px 6px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -121,7 +122,7 @@ input,select{font-size:24px}
     <div class="sum"><span id="sumlbl">今月これから引かれる合計</span><span id="total">¥0</span></div>
     <ul id="list"></ul>
     <p class="empty" id="empty">まだ項目がありません。下の「項目を追加」から入れてください。</p>
-    <p class="hint">引かれたらチェック。次の給料日の前日までに引かれない項目は、最初からチェックが入り、計算に入りません。チェックを外すと、今回の計算に入れられます。</p>
+    <p class="hint">引かれたらチェック。次の給料日の前日までに引かれない項目は薄く表示され、計算に入りません。入れたいときは「今回の計算に入れる」を押します。</p>
     
   </div>
 
@@ -206,7 +207,7 @@ function render(){
   items.forEach(function(it,idx){
     var os=occs(it),dk=it.doneKeys||[];
     if(os.length){os.forEach(function(A){var dn=dk.indexOf(ds(A))>=0;if(!dn)t+=it.amt;ent.push({it:it,idx:idx,A:A,rk:dn?1:0})})}
-    else if(it.inc===ds(pEnd())){t+=it.amt;ent.push({it:it,idx:idx,A:today(),rk:0,man:1})}else ent.push({it:it,idx:idx,A:null,rk:2});
+    else if(it.inc===ds(pEnd())){var dn2=(it.doneKeys||[]).indexOf(ds(today()))>=0;if(!dn2)t+=it.amt;ent.push({it:it,idx:idx,A:today(),rk:dn2?1:0,man:1})}else ent.push({it:it,idx:idx,A:null,rk:2});
   });
   var pi=pastInfo(),eff=bal-pi.sum,r=eff-t;
   $("ttl").textContent=lbl(pEnd())+"まで使えるお金";$("sumlbl").textContent=payday?"給料日前日までに引かれる合計":"月末までに引かれる合計";
@@ -224,18 +225,18 @@ function render(){
   ent.forEach(function(en){
     var it=en.it,idx=en.idx,rk=en.rk,A=en.A;
     var li=document.createElement("li");li.setAttribute("data-i",idx);li.className=rk===1?"done":(rk===2?"off":"");
-    var box=document.createElement("input");box.type="checkbox";
-    if(rk===2){box.checked=true;box.setAttribute("aria-label",it.name+"は今回は引かれない(外すと計算に入れます)");box.onchange=function(){if(!box.checked){it.inc=ds(pEnd());save();render()}else{box.checked=true}}}
-    else{box.checked=rk===1;box.setAttribute("aria-label",it.name+"は引かれた");box.onchange=function(){if(en.man){if(box.checked){delete it.inc;save();render()}return}var k=ds(A),dk=it.doneKeys||[],q=dk.indexOf(k);if(box.checked&&q<0)dk.push(k);if(!box.checked&&q>=0)dk.splice(q,1);it.doneKeys=dk;save();render()}}
+    var box=document.createElement(rk===2?"span":"input");if(rk!==2)box.type="checkbox";
+    if(rk===2){box.className="sp"}
+    else{box.checked=rk===1;box.setAttribute("aria-label",it.name+"は引かれた");box.onchange=function(){var k=ds(A),dk=it.doneKeys||[],q=dk.indexOf(k);if(box.checked&&q<0)dk.push(k);if(!box.checked&&q>=0)dk.splice(q,1);it.doneKeys=dk;save();render()}}
     var n=document.createElement("span");n.className="n";n.textContent=it.name;
     var d=document.createElement("small");
-    d.textContent=en.man?"手動で今回の計算に入れています・"+desc(it)+"(チェックで元に戻す)":rk===2?(after(it)?"今回はなし・次は"+(it.date?lbl(after(it)):(after(it).getMonth()+1)+"月"):"1回のみ・終了"):(it.date?lbl(A):(A.getMonth()+1)+"月")+"・"+desc(it)+(it.date?sh(it,A):"")+(rk===1?"・引き落とし済み":"");
+    d.textContent=en.man?"手動で今回の計算に入れています・"+desc(it):rk===2?(after(it)?"今回はなし・次は"+(it.date?lbl(after(it)):(after(it).getMonth()+1)+"月"):"1回のみ・終了"):(it.date?lbl(A):(A.getMonth()+1)+"月")+"・"+desc(it)+(it.date?sh(it,A):"")+(rk===1?"・引き落とし済み":"");
     d.className="m";
     var a=document.createElement("span");a.className="a";a.textContent=yen(it.amt);
     var e=document.createElement("button");e.textContent="✎";e.setAttribute("aria-label",it.name+"を編集");e.onclick=function(){startEdit(idx)};
     var b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label",it.name+"を削除");
     b.onclick=function(){askDel(idx)};
-    li.appendChild(box);li.appendChild(n);li.appendChild(a);li.appendChild(e);li.appendChild(b);li.appendChild(d);ul.appendChild(li);
+    li.appendChild(box);li.appendChild(n);li.appendChild(a);li.appendChild(e);li.appendChild(b);li.appendChild(d);if(rk===2||en.man){var ab=document.createElement("button");ab.className="act";ab.textContent=en.man?"計算に入れるのをやめる":"今回の計算に入れる";ab.onclick=function(){if(en.man){delete it.inc}else{it.inc=ds(pEnd())}save();render()};li.appendChild(ab)}ul.appendChild(li);
   });
 }
 function askDel(idx){var it=items[idx];$("dyes").textContent="削除する";$("dmsg").textContent="「"+it.name+"」を削除しますか？";$("dlg").style.display="flex";$("dyes").onclick=function(){$("dlg").style.display="none";resetForm();items.splice(idx,1);save();render()};$("dno").onclick=function(){$("dlg").style.display="none"};$("dno").focus()}
