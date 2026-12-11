@@ -13,7 +13,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html{color-scheme:light dark}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;font-size:20px;line-height:1.5}
-main{max-width:480px;margin:0 auto;padding:20px 16px 120px}
+main{max-width:480px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;font-weight:400;color:var(--sub);margin:0 0 4px}
 .result{font-size:56px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0 0 20px}
 .result.ng{color:var(--ng)}.result.ok{color:var(--ok)}
@@ -30,7 +30,8 @@ h1{font-size:22px;font-weight:400;color:var(--sub);margin:0 0 4px}
 .hero .result{font-size:clamp(48px,15vw,76px);font-weight:700;line-height:1.15;margin:4px 0 0}
 .hero .result.ng{color:#fff}
 .hero .tl{background:rgba(255,255,255,.16);border:0;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:24px}
-.hero .tl b{font-size:clamp(30px,9vw,40px)}
+.hero .tl b{font-size:clamp(36px,11vw,48px)}
+.hero .tl{flex-direction:column;align-items:flex-start;gap:0}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 label{display:block;font-size:20px;color:var(--sub);margin-bottom:6px}
 input,select{width:100%;font:inherit;font-size:26px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
@@ -53,7 +54,7 @@ li .sp{width:36px}
 li.done .n,li.done .a{text-decoration:line-through;opacity:.5}
 li.off{opacity:.55}
 li.flash{background:rgba(128,128,128,.28)}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-top:14px}
 .tabs button{flex:1;font:inherit;font-size:22px;font-weight:700;padding:14px 6px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .tabs button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -77,11 +78,32 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .drow{display:flex;gap:10px}
 .drow button{flex:1;font:inherit;font-size:24px;font-weight:700;border-radius:12px;padding:14px;cursor:pointer;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .drow #dyes{background:var(--ng);border-color:var(--ng);color:#fff}
+html{-webkit-text-size-adjust:100%}
+button,select,input{touch-action:manipulation}
+@media (max-width:430px){
+main{padding:14px 12px 48px}
+.box{padding:12px}
+.hero{padding:16px 14px}
+.hero h1{font-size:clamp(22px,6.4vw,26px)}
+.hero .result{font-size:clamp(44px,13.5vw,60px)}
+.hero .tl{font-size:20px;flex-wrap:wrap;padding:10px 12px}
+.hero .tl b{font-size:clamp(32px,10vw,44px)}
+.sum{font-size:20px}
+.sum #total{font-size:36px}
+li{font-size:24px;column-gap:6px}
+li .m{font-size:20px}
+li button{font-size:30px;padding:6px 8px}
+.mgrid button{font-size:22px}
+.fgrid button{font-size:22px}
+.tabs button{font-size:20px}
+label{font-size:18px}
+.dl{font-size:20px}
+input,select{font-size:24px}
+}
 </style>
 </head>
 <body>
 <main>
-  <div class="tabs"><button type="button" id="t1" class="on">使えるお金</button><button type="button" id="t2">引き継ぎ</button></div>
   <div id="tab1">
   <div class="hero"><h1 id="ttl">使えるお金</h1>
   <p class="result ok" id="result">¥0</p><p class="tl"><span>今日の残高予想</span><b id="tdy">¥0</b></p></div>
@@ -129,6 +151,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <p class="hint" id="iomsg"></p>
   </div>
 </div>
+<div class="tabs"><button type="button" id="t1" class="on">使えるお金</button><button type="button" id="t2">引き継ぎ</button></div>
 </main>
 <div id="dlg" class="dlg" style="display:none"><div class="dbox"><p id="dmsg"></p><div class="drow"><button id="dno">やめる</button><button id="dyes">削除する</button></div></div></div>
 <script>
